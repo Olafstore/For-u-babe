@@ -1,0 +1,478 @@
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background: #000000;
+    font-family: 'Kanit', sans-serif;
+}
+
+canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+}
+
+/* Fullscreen Video Background */
+#videoBackgroundContainer {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0; /* หลังสุด */
+    overflow: hidden;
+    background: #000;
+}
+.video-overlay {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.45); /* ดรอปความสว่างของคลิปลง เพื่อให้ข้อความเด่นสุดๆ */
+    z-index: 1; /* ทับวิดีโอไว้ */
+}
+.bg-video {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    transform: scale(1);
+    object-fit: contain; /* ล็อคให้คลิปเห็นเต็ม 100% ไม่มีทางหลุดขอบหรือโดนตัด */
+    transition: opacity 0.6s cubic-bezier(0.4, 0, 0.2, 1), filter 0.6s ease-in-out; 
+    opacity: 0;
+    filter: blur(4px); /* ตอนเฟดออกให้เบลอ */
+}
+.bg-video.active {
+    opacity: 1;
+    filter: blur(0px); /* ชัดเจน 100% (แต่โดน overlay ทับให้มืดลงนิดๆ แทน) */
+    animation: cinematicZoom 20s ease-out forwards; 
+}
+
+@keyframes cinematicZoom {
+    0% { transform: scale(1); }
+    100% { transform: scale(1.01); } /* ซูมเบามากๆ 1% เพื่อรักษาอารมณ์หนัง แต่แทบไม่กินขอบคลิป */
+}
+
+/* Floating Media (Polaroid) */
+#mediaBackground {
+    position: absolute;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 2; /* Below gift box */
+    pointer-events: none;
+    overflow: hidden;
+}
+.floating-media {
+    position: absolute;
+    bottom: -350px;
+    width: 160px; 
+    padding: 8px 8px 25px 8px;
+    background: rgba(255, 255, 255, 0.15); /* กรอบใสๆ จางๆ */
+    border-radius: 6px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    opacity: 0;
+    animation: floatMediaAnim 25s linear forwards;
+    filter: blur(1.5px); /* เบลอนิดๆ เพื่อให้เป็นแค่พื้นหลังจริงๆ */
+}
+.floating-media img, .floating-media video {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 4px;
+    display: block;
+    background: transparent;
+    opacity: 0.7; /* ให้รูปจางลงอีกนิด */
+}
+@keyframes floatMediaAnim {
+    0% { transform: translateY(0) rotate(var(--start-rot)) scale(0.8); opacity: 0; }
+    10% { opacity: 0.3; } /* แสดงผลแค่ 30% ให้ดูเป็นความทรงจำจางๆ */
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-120vh) rotate(var(--end-rot)) scale(1.1); opacity: 0; }
+}
+
+.gift-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Minimal 3D Box */
+.box-wrapper {
+    perspective: 1000px;
+    z-index: 10;
+}
+
+.minimal-3d-box {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    transform-style: preserve-3d;
+    transform: rotateX(-15deg) rotateY(35deg);
+    transition: transform 1s ease, opacity 1s ease;
+    cursor: pointer;
+    animation: float3D 3s ease-in-out infinite;
+}
+
+@keyframes float3D {
+    0%, 100% { transform: rotateX(-15deg) rotateY(35deg) translateY(0); }
+    50% { transform: rotateX(-15deg) rotateY(35deg) translateY(-15px); }
+}
+
+.face {
+    position: absolute;
+    width: 120px;
+    height: 120px;
+    background: rgba(255, 77, 109, 0.95);
+    border: 2px solid rgba(255, 255, 255, 0.6);
+    border-radius: 12px;
+    box-shadow: inset 0 0 20px rgba(255,255,255,0.3);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(8px);
+}
+
+.front  { transform: translateZ(60px); }
+.back   { transform: rotateY(180deg) translateZ(60px); }
+.right  { transform: rotateY(90deg) translateZ(60px); background: rgba(212, 26, 70, 0.95); }
+.left   { transform: rotateY(-90deg) translateZ(60px); background: rgba(255, 123, 156, 0.95); }
+.top    { transform: rotateX(90deg) translateZ(60px); background: rgba(255, 123, 156, 0.95); }
+.bottom { transform: rotateX(-90deg) translateZ(60px); background: rgba(176, 16, 53, 0.95); box-shadow: 0 30px 50px rgba(0,0,0,0.8); }
+
+.heart-icon {
+    font-size: 50px;
+    color: #fff;
+    filter: drop-shadow(0 0 10px rgba(255,255,255,0.8));
+    animation: heartbeat 1.5s infinite;
+}
+
+@keyframes shakeBox {
+    0%, 100% { transform: rotateX(-15deg) rotateY(35deg) translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: rotateX(-15deg) rotateY(35deg) translateX(-5px) rotateZ(-3deg); }
+    20%, 40%, 60%, 80% { transform: rotateX(-15deg) rotateY(35deg) translateX(5px) rotateZ(3deg); }
+}
+
+.gift-container.shaking .minimal-3d-box {
+    animation: shakeBox 1s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+.gift-container.open .minimal-3d-box {
+    transform: rotateX(-15deg) rotateY(180deg) scale(0.2);
+    opacity: 0;
+}
+
+.click-me {
+    color: rgba(255, 255, 255, 0.9);
+    margin-top: 50px;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    animation: pulseText 1.5s infinite;
+    text-shadow: 0 0 10px rgba(255, 42, 95, 0.8);
+    font-weight: 400;
+}
+
+.gift-container.open .click-me {
+    transition: opacity 0.5s;
+    opacity: 0;
+}
+
+/* Messages */
+.message-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 550px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 20;
+    pointer-events: none;
+}
+
+.message {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 35px 80px 35px 100px; 
+    max-width: 550px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: absolute;
+    box-sizing: border-box;
+    min-height: 120px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6); 
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(40px) scale(0.95);
+    transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.message.show {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateY(0) scale(1);
+}
+
+.message.hide {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.95);
+}
+
+.text-content {
+    color: #fff;
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.8), 0 0 25px rgba(255, 77, 109, 0.6); /* ทำให้ข้อความสว่างเรืองแสงเด้งออกมา */
+    font-size: 1.4rem;
+    line-height: 1.8;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+    transition: all 0.5s ease;
+}
+
+.message.final-mode .text-content {
+    transform: translateX(0); /* ล็อคให้อยู่ตรงกลางเป๊ะๆ ไม่มีเลื่อนหลบ */
+}
+
+/* Glass Vinyl Effect */
+.glass-vinyl {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2), inset 0 0 10px rgba(255,255,255,0.3);
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0;
+    z-index: 5;
+    pointer-events: none;
+}
+.glass-vinyl::before {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px; height: 60px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+.glass-vinyl::after {
+    content: ''; position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 35px; height: 35px; border-radius: 50%;
+    border: 1px dashed rgba(255, 255, 255, 0.4);
+    animation: spinReverse 10s linear infinite;
+}
+.glass-vinyl .hole {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 14px; height: 14px; border-radius: 50%;
+    background: rgba(255, 77, 109, 0.9);
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5), 0 0 5px rgba(255,255,255,0.5);
+    z-index: 2;
+}
+
+@keyframes spinReverse { 100% { transform: translate(-50%, -50%) rotate(-360deg); } }
+
+@keyframes vinylIntro {
+    0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0; }
+    30% { transform: translate(-50%, -50%) scale(1.4) rotate(180deg); opacity: 1; }
+    50% { transform: translate(-50%, -50%) scale(1) rotate(360deg); opacity: 1; }
+    100% { transform: translate(calc(-50% - 230px), -50%) scale(1) rotate(1080deg); opacity: 1; }
+}
+
+@keyframes spinVinylFinal {
+    0% { transform: translate(calc(-50% - 230px), -50%) rotate(0deg); }
+    100% { transform: translate(calc(-50% - 230px), -50%) rotate(360deg); }
+}
+
+.message.final-mode .glass-vinyl {
+    animation: vinylIntro 3.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards, spinVinylFinal 4s linear infinite 3.5s;
+}
+
+/* Glowing Notes */
+.note {
+    position: absolute;
+    color: #ff4d6d;
+    font-size: 18px;
+    opacity: 0;
+    text-shadow: 0 0 10px #ff4d6d, 0 0 20px #ff7b9c; 
+    pointer-events: none;
+    z-index: 10;
+}
+
+.message.final-mode .note-1 { animation: floatGlowNote 3s ease-in-out infinite 3.5s; left: 20%; top: 20px; }
+.message.final-mode .note-2 { animation: floatGlowNote 3.5s ease-in-out infinite 4s; left: 50%; top: 30px; font-size: 24px; }
+.message.final-mode .note-3 { animation: floatGlowNote 2.8s ease-in-out infinite 4.2s; left: 70%; top: 20px; }
+
+@keyframes floatGlowNote {
+    0% { transform: translateY(0) scale(0.5); opacity: 0; }
+    20% { opacity: 1; }
+    80% { opacity: 0.8; }
+    100% { transform: translateY(-50px) scale(1.2) rotate(20deg); opacity: 0; }
+}
+
+/* Cute Cat */
+.cute-cat-wrapper {
+    position: absolute;
+    right: 35px;
+    top: 50%;
+    transform: translateY(-50%) scale(0);
+    opacity: 0;
+    transition: all 1.5s ease-in-out 1.5s;
+    z-index: 5;
+}
+.message.final-mode .cute-cat-wrapper {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.1);
+}
+.message.final-mode .cat-head {
+    animation: bobHead 0.8s infinite alternate ease-in-out;
+}
+@keyframes bobHead {
+    0% { transform: rotate(-8deg) translateY(0); }
+    100% { transform: rotate(8deg) translateY(-3px); }
+}
+.cute-cat { position: relative; }
+.cat-head {
+    width: 45px; height: 35px; background: #fff;
+    border-radius: 20px 20px 15px 15px; position: relative;
+    z-index: 2; box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+.cat-head::before, .cat-head::after {
+    content: ''; position: absolute; top: -10px;
+    border-left: 8px solid transparent; border-right: 8px solid transparent;
+    border-bottom: 12px solid #fff;
+}
+.cat-head::before { left: 2px; transform: rotate(-15deg); }
+.cat-head::after { right: 2px; transform: rotate(15deg); }
+.cat-ears-inner { position: absolute; top: -6px; width: 100%; z-index: 1; }
+.cat-ears-inner::before, .cat-ears-inner::after {
+    content: ''; position: absolute;
+    border-left: 4px solid transparent; border-right: 4px solid transparent;
+    border-bottom: 6px solid #ffb7c5;
+}
+.cat-ears-inner::before { left: 6px; transform: rotate(-15deg); }
+.cat-ears-inner::after { right: 6px; transform: rotate(15deg); }
+.cat-eyes {
+    position: absolute; top: 16px; width: 100%; display: flex;
+    justify-content: space-around; padding: 0 8px; box-sizing: border-box;
+}
+.cat-eyes::before, .cat-eyes::after {
+    content: ''; width: 5px; height: 5px; background: #333;
+    border-radius: 50%; animation: blink 4s infinite;
+}
+.cat-mouth {
+    position: absolute; top: 24px; left: 50%; transform: translateX(-50%);
+    width: 6px; height: 4px; border-radius: 0 0 10px 10px;
+    border: 1px solid #ffb7c5; border-top: none;
+}
+.headphones {
+    position: absolute; top: 3px; left: -4px; right: -4px;
+    height: 18px; border: 3px solid #ff4d6d;
+    border-bottom: none; border-radius: 20px 20px 0 0; z-index: 3;
+}
+.headphones::before, .headphones::after {
+    content: ''; position: absolute; bottom: -8px;
+    width: 10px; height: 14px; background: #ff4d6d; border-radius: 5px;
+}
+.headphones::before { left: -4px; }
+.headphones::after { right: -4px; }
+.cat-body {
+    width: 30px; height: 25px; background: #fff;
+    border-radius: 15px 15px 5px 5px; margin: -5px auto 0;
+    box-shadow: inset 0 -3px 5px rgba(0,0,0,0.05); position: relative; z-index: 1;
+}
+.cat-body::after {
+    content: ''; position: absolute; right: -10px; bottom: 2px;
+    width: 15px; height: 5px; background: #fff;
+    border-radius: 5px; transform: rotate(-30deg);
+    animation: wagTail 2s infinite alternate ease-in-out;
+}
+@keyframes wagTail { 0% { transform: rotate(-20deg); } 100% { transform: rotate(-50deg); } }
+@keyframes blink { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+
+.glowing-heart {
+    display: inline-block;
+    color: #ff4d6d;
+    animation: heartbeat 1.2s infinite, glow 1.5s infinite;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+@keyframes heartbeat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.3); }
+    30% { transform: scale(1); }
+    45% { transform: scale(1.3); }
+    70% { transform: scale(1); }
+}
+
+@keyframes glow {
+    0%, 100% { filter: drop-shadow(0 0 4px #ff4d6d); }
+    50% { filter: drop-shadow(0 0 8px #ff4d6d) drop-shadow(0 0 12px rgba(255, 77, 109, 0.6)); }
+}
+
+/* YouTube Wrapper */
+.youtube-wrapper {
+    position: absolute;
+    top: -9999px;
+    left: -9999px;
+    width: 300px;
+    height: 300px;
+    opacity: 0.01;
+    pointer-events: none;
+}
+
+@media (max-width: 600px) {
+    .message {
+        padding: 30px 40px; 
+        width: 85%; /* เล็กลงนิดนึงเพื่อให้มีที่ว่างสำหรับรูปลอยด้านข้าง */
+    }
+    .message.final-mode {
+        padding: 25px 25px 25px 50px; 
+    }
+    .minimal-3d-box { width: 90px; height: 90px; }
+    .face { width: 90px; height: 90px; }
+    .front  { transform: translateZ(45px); }
+    .back   { transform: rotateY(180deg) translateZ(45px); }
+    .right  { transform: rotateY(90deg) translateZ(45px); }
+    .left   { transform: rotateY(-90deg) translateZ(45px); }
+    .top    { transform: rotateX(90deg) translateZ(45px); }
+    .bottom { transform: rotateX(-90deg) translateZ(45px); }
+    .heart-icon { font-size: 35px; }
+
+    /* Mobile final mode adjustments */
+    .glass-vinyl { width: 50px; height: 50px; }
+    .glass-vinyl::before { width: 35px; height: 35px; }
+    .glass-vinyl::after { width: 20px; height: 20px; }
+    .glass-vinyl .hole { width: 8px; height: 8px; }
+    
+    @keyframes vinylIntro {
+        0% { transform: translate(-50%, -50%) scale(0) rotate(0deg); opacity: 0; }
+        30% { transform: translate(-50%, -50%) scale(1.3) rotate(180deg); opacity: 1; }
+        50% { transform: translate(-50%, -50%) scale(1) rotate(360deg); opacity: 1; }
+        100% { transform: translate(calc(-50% - 135px), -50%) scale(1) rotate(1080deg); opacity: 1; }
+    }
+    @keyframes spinVinylFinal {
+        0% { transform: translate(calc(-50% - 135px), -50%) rotate(0deg); }
+        100% { transform: translate(calc(-50% - 135px), -50%) rotate(360deg); }
+    }
+    .cute-cat-wrapper { right: 8px; } /* ชิดขอบขวาสุด */
+    .message.final-mode .cute-cat-wrapper { transform: translateY(-50%) scale(0.85); }
+    .message.final-mode .text-content { transform: translateX(0); font-size: 1.15rem; }
+    
+    .floating-media { width: 90px; padding: 6px 6px 20px 6px; }
+    .floating-media img, .floating-media video { height: 100px; }
+}

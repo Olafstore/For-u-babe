@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- พื้นหลังวิดีโอสลับสมูทๆ -->
+    <div id="videoBackgroundContainer">
+        <div class="video-overlay"></div>
+        <video id="bgVideo1" class="bg-video active" muted playsinline loop preload="auto"></video>
+        <video id="bgVideo2" class="bg-video" muted playsinline loop preload="auto"></video>
+    </div>
+
+    <canvas id="heartsCanvas"></canvas>
+    
+    <!-- พื้นหลังโพลารอยด์ลอยได้ -->
+    <div id="mediaBackground"></div>
+
+    <div class="gift-container" id="giftContainer">
+        <div class="box-wrapper">
+            <div class="minimal-3d-box" id="minimalBox">
+                <div class="face front"><div class="heart-icon">🤍</div></div>
+                <div class="face back"></div>
+                <div class="face right"></div>
+                <div class="face left"></div>
+                <div class="face top"></div>
+                <div class="face bottom"></div>
+            </div>
+        </div>
+        <div class="click-me">กดกล่องของขวัญ</div>
+    </div>
+
+    <div class="message-container" id="messageContainer">
+        <div class="message" id="messageBox">
+            <div class="glass-vinyl" id="glassVinyl">
+                <div class="hole"></div>
+                <!-- Glowing notes -->
+                <div class="note note-1">♫</div>
+                <div class="note note-2">♪</div>
+                <div class="note note-3">♩</div>
+            </div>
+            <div class="text-content" id="messageText"></div>
+            <!-- Cat -->
+            <div class="cute-cat-wrapper" id="cuteCat">
+                <div class="cute-cat">
+                    <div class="cat-head">
+                        <div class="cat-ears-inner"></div>
+                        <div class="headphones"></div>
+                        <div class="cat-eyes"></div>
+                        <div class="cat-mouth"></div>
+                    </div>
+                    <div class="cat-body"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- เครื่องเล่นเพลงจากไฟล์ (ทำงาน 100%) -->
+    <audio id="bgMusic">
+        <!-- นำไฟล์เพลง (เช่น .mp3) มาใส่ในโฟลเดอร์เดียวกัน แล้วแก้ชื่อตรง src ให้ตรงกันครับ -->
+        <source src="song.mp3" type="audio/mpeg">
+    </audio>
+
+    <script src="script.js"></script>
+</body>
+</html>
